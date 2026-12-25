@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - name: Build and test
         run: |
-          docker build --pull --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" --label "org.opencontainers.image.revision=$GITHUB_SHA" -t test-image .
+          docker build --provenance=false --pull --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" --label "org.opencontainers.image.revision=$GITHUB_SHA" -t test-image .
           sh test.sh
       - name: Publish the tested revision and update latest
         if: github.event_name == 'push'

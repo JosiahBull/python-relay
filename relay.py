@@ -1,5 +1,6 @@
 """Internal Alertmanager receiver. No credentials, external network or host access."""
 import json, os, time, uuid
+from socketserver import TCPServer
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 out = Path('/outbox')
@@ -35,4 +36,11 @@ class Receiver(BaseHTTPRequestHandler):
             return self.send_error(400)
         self.reply()
 os.umask(0o077)
-HTTPServer(('0.0.0.0',8080),Receiver).serve_forever()
+class LocalServer(HTTPServer):
+    def server_bind(self):
+        # HTTPServer's reverse lookup can block startup on a network with no DNS.
+        TCPServer.server_bind(self)
+        self.server_name = 'relay'
+        self.server_port = self.server_address[1]
+
+LocalServer(('0.0.0.0',8080),Receiver).serve_forever()
